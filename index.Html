@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Snake Game Online</title>
+    <style>
+        body {
+            background: #111;
+            color: white;
+            text-align: center;
+            font-family: Arial, sans-serif;
+        }
+        canvas {
+            background: black;
+            margin-top: 20px;
+            border: 3px solid #0f0;
+        }
+        #score {
+            font-size: 22px;
+            margin-top: 10px;
+        }
+        #startBtn {
+            padding: 12px 24px;
+            font-size: 20px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Snake Game 🐍</h1>
+<p>استعمل الأسهم ← ↑ → ↓ للتحكم</p>
+<p id="score">Score: 0</p>
+<button id="startBtn">Start Game</button>
+<br>
+<canvas id="game" width="600" height="600"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const box = 30; // حجم كل مربع
+let snake;
+let food;
+let score;
+let direction;
+let gameInterval;
+
+function resetGame() {
+    snake = [{x: 10*box, y: 10*box}];
+    direction = "RIGHT";
+    score = 0;
+    document.getElementById("score").innerText = "Score: 0";
+    food = {
+        x: Math.floor(Math.random()*20)*box,
+        y: Math.floor(Math.random()*20)*box
+    };
+    clearInterval(gameInterval);
+    gameInterval = setInterval(draw, 120);
+}
+
+document.getElementById("startBtn").addEventListener("click", resetGame);
+
+document.addEventListener("keydown", function(event){
+    if(event.key === "ArrowLeft" && direction !== "RIGHT") direction = "LEFT";
+    else if(event.key === "ArrowRight" && direction !== "LEFT") direction = "RIGHT";
+    else if(event.key === "ArrowUp" && direction !== "DOWN") direction = "UP";
+    else if(event.key === "ArrowDown" && direction !== "UP") direction = "DOWN";
+});
+
+function draw() {
+    ctx.fillStyle = "black";
+    ctx.fillRect(0,0,600,600);
+
+    ctx.fillStyle = "red";
+    ctx.fillRect(food.x, food.y, box, box);
+
+    for(let part of snake){
+        ctx.fillStyle = "lime";
+        ctx.fillRect(part.x, part.y, box, box);
+    }
+
+    let headX = snake[0].x;
+    let headY = snake[0].y;
+
+    if(direction==="LEFT") headX -= box;
+    else if(direction==="RIGHT") headX += box;
+    else if(direction==="UP") headY -= box;
+    else if(direction==="DOWN") headY += box;
+
+    // أكل الأكل
+    if(headX === food.x && headY === food.y){
+        score++;
+        document.getElementById("score").innerText = "Score: " + score;
+        food = {
+            x: Math.floor(Math.random()*20)*box,
+            y: Math.floor(Math.random()*20)*box
+        };
+    } else {
+        snake.pop();
+    }
+
+    // الاصطدام بالجدار أو الجسم
+    if(headX < 0 || headX >= 600 || headY < 0 || headY >= 600 ||
+       snake.some(part => part.x===headX && part.y===headY)){
+        clearInterval(gameInterval);
+        alert("Game Over! Your score: " + score);
+        return;
+    }
+
+    snake.unshift({x: headX, y: headY});
+}
+</script>
+
+</body>
+</html>
